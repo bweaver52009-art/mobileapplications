@@ -74,7 +74,7 @@ public class VacationDetails extends AppCompatActivity {
         editEndDate.setText(endDate);
 
 
-        RecyclerView recyclerView = findViewById(R.id.vacationRV);
+        /*RecyclerView recyclerView = findViewById(R.id.vacationRV);
         repository = new Repository(getApplication());
         final ExcursionAdapter excursionAdapter = new ExcursionAdapter(this);
         recyclerView.setAdapter(excursionAdapter);
@@ -83,7 +83,7 @@ public class VacationDetails extends AppCompatActivity {
         for (Excursion e : repository.getAllExcursions()){
             if (e.getVacationID() == vacationID) filteredExcursions.add(e);
         }
-        excursionAdapter.setExcursions(filteredExcursions);
+        excursionAdapter.setExcursions(filteredExcursions);*/
 }
         public boolean onCreateOptionsMenu(Menu menu){
         getMenuInflater().inflate(R.menu.menu_vacation_details,menu);
