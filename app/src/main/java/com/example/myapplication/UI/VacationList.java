@@ -12,12 +12,19 @@ import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.graphics.Insets;
 import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
+import androidx.recyclerview.widget.LinearLayoutManager;
+import androidx.recyclerview.widget.RecyclerView;
 
+import com.example.myapplication.Entities.Excursion;
+import com.example.myapplication.Entities.Vacation;
 import com.example.myapplication.R;
+import com.example.myapplication.database.Repository;
 import com.google.android.material.floatingactionbutton.FloatingActionButton;
 
-public class VacationList extends AppCompatActivity {
+import java.util.List;
 
+public class VacationList extends AppCompatActivity {
+private Repository repository;
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
@@ -28,15 +35,21 @@ public class VacationList extends AppCompatActivity {
             v.setPadding(systemBars.left, systemBars.top, systemBars.right, systemBars.bottom);
             return insets;
         });
-        FloatingActionButton fab =findViewById(R.id.floatingActionButton);
+        FloatingActionButton fab = findViewById(R.id.floatingActionButton);
         fab.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
-                Intent intent= new Intent(VacationList.this, VacationDetails.class);
+                Intent intent = new Intent(VacationList.this, VacationDetails.class);
                 startActivity(intent);
             }
         });
-        System.out.println(getIntent().getStringExtra("test"));
+        RecyclerView recyclerView = findViewById(R.id.RV);
+        repository = new Repository(getApplication());
+        List<Vacation> allVacations = repository.getmAllVacations();
+        final VacationAdapter vacationAdapter = new VacationAdapter(this);
+        recyclerView.setAdapter(vacationAdapter);
+        recyclerView.setLayoutManager(new LinearLayoutManager(this));
+        vacationAdapter.setVacations(allVacations);
     }
         @Override
         public boolean onCreateOptionsMenu(Menu menu){
@@ -45,8 +58,17 @@ public class VacationList extends AppCompatActivity {
 
         @Override
         public boolean onOptionsItemSelected(MenuItem item){
-        if(item.getItemId()==R.id.sample){
-            Toast.makeText(VacationList.this, "sample txt", Toast.LENGTH_SHORT).show();
+        if(item.getItemId()==R.id.tahiti){
+            repository= new Repository(getApplication());
+            //Toast.makeText(VacationList.this, "sample txt", Toast.LENGTH_SHORT).show();
+            Vacation vacation = new Vacation(0,"Tahiti", "Marriot","11/25/2025","12/10/2025");
+            repository.insert(vacation);
+            vacation = new Vacation(0,"Tahiti","4 Seasons","03/15/2026","03/30/2026");
+            repository.insert(vacation);
+            Excursion excursion = new Excursion(0,"parasailing","03/19/2026", 1);
+            repository.insert(excursion);
+            excursion = new Excursion(0,"mountain biking","03/17/2026",1);
+            repository.insert(excursion);
             return true;
         }
         if(item.getItemId()==android.R.id.home){

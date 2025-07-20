@@ -25,8 +25,8 @@ public interface ExcursionDAO {
     @Query("SELECT * FROM EXCURSIONS ORDER BY excursionID ASC")
     List<Excursion> getAllExcursions();
 
-    @Query("SELECT * FROM EXCURSIONS WHERE vacationID=:vac ORDER BY excursionID ASC ")
-    List<Excursion> getAssociatedExcursions(int vac);
+   // @Query("SELECT * FROM EXCURSIONS WHERE vacationID=:vac ORDER BY excursionID ASC ")
+    //List<Excursion> getAssociatedExcursions(int vac);
 
 
 

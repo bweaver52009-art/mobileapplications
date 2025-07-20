@@ -9,8 +9,10 @@ import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
 
 import com.example.myapplication.R;
+import com.example.myapplication.database.Repository;
 
 public class ExcursionDetails extends AppCompatActivity {
+    Repository repository;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -23,4 +25,5 @@ public class ExcursionDetails extends AppCompatActivity {
             return insets;
         });
     }
+
 }
