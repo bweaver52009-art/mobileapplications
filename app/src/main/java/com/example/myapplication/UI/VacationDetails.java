@@ -2,8 +2,11 @@ package com.example.myapplication.UI;
 
 import android.content.Intent;
 import android.os.Bundle;
+import android.view.Menu;
+import android.view.MenuItem;
 import android.view.View;
 import android.widget.EditText;
+import android.widget.Toast;
 
 import androidx.activity.EdgeToEdge;
 import androidx.appcompat.app.AppCompatActivity;
@@ -13,9 +16,14 @@ import androidx.core.view.WindowInsetsCompat;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
+import com.example.myapplication.Entities.Excursion;
+import com.example.myapplication.Entities.Vacation;
 import com.example.myapplication.R;
 import com.example.myapplication.database.Repository;
 import com.google.android.material.floatingactionbutton.FloatingActionButton;
+
+import java.util.ArrayList;
+import java.util.List;
 
 public class VacationDetails extends AppCompatActivity {
     Repository repository;
@@ -28,6 +36,8 @@ public class VacationDetails extends AppCompatActivity {
     EditText editHotel;
     EditText editStartDate;
     EditText editEndDate;
+    Vacation currentVacation;
+    int numVacs;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -53,6 +63,7 @@ public class VacationDetails extends AppCompatActivity {
         editHotel = findViewById(R.id.editHotel);
         editStartDate = findViewById(R.id.editStartDate);
         editEndDate = findViewById(R.id.editEndDate);
+        vacationID = getIntent().getIntExtra("id", -1);
         name = getIntent().getStringExtra("name");
         hotel = getIntent().getStringExtra("hotel");
         startDate = getIntent().getStringExtra("start date");
@@ -68,6 +79,52 @@ public class VacationDetails extends AppCompatActivity {
         final ExcursionAdapter excursionAdapter = new ExcursionAdapter(this);
         recyclerView.setAdapter(excursionAdapter);
         recyclerView.setLayoutManager(new LinearLayoutManager(this));
-        excursionAdapter.setExcursions(repository.getAllExcursions());
+        List<Excursion> filteredExcursions = new ArrayList<>();
+        for (Excursion e : repository.getAllExcursions()){
+            if (e.getVacationID() == vacationID) filteredExcursions.add(e);
+        }
+        excursionAdapter.setExcursions(filteredExcursions);
 }
+        public boolean onCreateOptionsMenu(Menu menu){
+        getMenuInflater().inflate(R.menu.menu_vacation_details,menu);
+        return true;
+        }
+        public boolean onOptionsItemSelected(MenuItem item) {
+            if (item.getItemId() == R.id.vacationSave) {
+                Vacation vacation;
+                if (vacationID == -1) {
+                    if (repository.getmAllVacations().size() == 0) vacationID = 1;
+                    else
+                        vacationID = repository.getmAllVacations().get(repository.getmAllVacations().size() - 1).getVacationID() + 1;
+                    vacation = new Vacation(vacationID, editName.getText().toString(), editHotel.toString(), editStartDate.toString(), editEndDate.toString());
+                    repository.insert(vacation);
+                    this.finish();
+                } else {
+                    vacation = new Vacation(vacationID, editName.getText().toString(), editHotel.toString(), editStartDate.toString(), editEndDate.toString());
+                    repository.update(vacation);
+                    this.finish();
+                }
+
+
+                return true;
+            }
+            if (item.getItemId() == R.id.vacationDelete) {
+                for (Vacation vac : repository.getmAllVacations()) {
+                    if (vac.getVacationID() == vacationID) currentVacation = vac;
+                }
+                numVacs = 0;
+                for (Excursion excursion : repository.getAllExcursions()) {
+                    if (excursion.getVacationID() == vacationID) ++numVacs;
+                }
+                if (numVacs == 0) {
+                    repository.delete(currentVacation);
+                    Toast.makeText(VacationDetails.this, currentVacation.getVacationName() + " was deleted", Toast.LENGTH_LONG).show();
+                } else {
+                    Toast.makeText(VacationDetails.this, "Can't delete a vacation with excursions", Toast.LENGTH_LONG).show();
+                }
+
+            } return true;
+        }
+
+
 }

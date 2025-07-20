@@ -36,13 +36,13 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:id="@+id/editStartDate"
-                android:hint= "Start Date"/>
+                android:hint= "Start Date mm/dd/yyyy"/>
 
             <EditText
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:id="@+id/editEndDate"
-                android:hint= "End Date" />
+                android:hint= "End Date mm/dd/yyyy" />
         </LinearLayout>
     </ScrollView>
 
