@@ -37,7 +37,7 @@ public class VacationDetails extends AppCompatActivity {
     EditText editStartDate;
     EditText editEndDate;
     Vacation currentVacation;
-    int numVacs;
+    int numExc;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -74,16 +74,16 @@ public class VacationDetails extends AppCompatActivity {
         editEndDate.setText(endDate);
 
 
-        /*RecyclerView recyclerView = findViewById(R.id.vacationRV);
+        RecyclerView recyclerView = findViewById(R.id.vacationRV);
         repository = new Repository(getApplication());
         final ExcursionAdapter excursionAdapter = new ExcursionAdapter(this);
         recyclerView.setAdapter(excursionAdapter);
         recyclerView.setLayoutManager(new LinearLayoutManager(this));
         List<Excursion> filteredExcursions = new ArrayList<>();
-        for (Excursion e : repository.getAllExcursions()){
+        for (Excursion e : repository.getmAllExcursions()){
             if (e.getVacationID() == vacationID) filteredExcursions.add(e);
         }
-        excursionAdapter.setExcursions(filteredExcursions);*/
+        excursionAdapter.setExcursions(filteredExcursions);
 }
         public boolean onCreateOptionsMenu(Menu menu){
         getMenuInflater().inflate(R.menu.menu_vacation_details,menu);
@@ -96,11 +96,11 @@ public class VacationDetails extends AppCompatActivity {
                     if (repository.getmAllVacations().size() == 0) vacationID = 1;
                     else
                         vacationID = repository.getmAllVacations().get(repository.getmAllVacations().size() - 1).getVacationID() + 1;
-                    vacation = new Vacation(vacationID, editName.getText().toString(), editHotel.toString(), editStartDate.toString(), editEndDate.toString());
+                    vacation = new Vacation(vacationID, editName.getText().toString(), editHotel.getText().toString(), editStartDate.getText().toString(), editEndDate.getText().toString());
                     repository.insert(vacation);
                     this.finish();
                 } else {
-                    vacation = new Vacation(vacationID, editName.getText().toString(), editHotel.toString(), editStartDate.toString(), editEndDate.toString());
+                    vacation = new Vacation(vacationID, editName.getText().toString(), editHotel.getText().toString(), editStartDate.getText().toString(), editEndDate.getText().toString());
                     repository.update(vacation);
                     this.finish();
                 }
@@ -112,11 +112,11 @@ public class VacationDetails extends AppCompatActivity {
                 for (Vacation vac : repository.getmAllVacations()) {
                     if (vac.getVacationID() == vacationID) currentVacation = vac;
                 }
-                numVacs = 0;
-                for (Excursion excursion : repository.getAllExcursions()) {
-                    if (excursion.getVacationID() == vacationID) ++numVacs;
+                numExc = 0;
+                for (Excursion excursion : repository.getmAllExcursions()) {
+                    if (excursion.getVacationID() == vacationID) ++numExc;
                 }
-                if (numVacs == 0) {
+                if (numExc == 0) {
                     repository.delete(currentVacation);
                     Toast.makeText(VacationDetails.this, currentVacation.getVacationName() + " was deleted", Toast.LENGTH_LONG).show();
                 } else {
@@ -125,6 +125,16 @@ public class VacationDetails extends AppCompatActivity {
 
             } return true;
         }
+    /*@Override
+    protected void onResume(){
+        super.onResume();
+        List<Excursion> allExcursions = repository.getAllExcursions();
+        RecyclerView recyclerView = findViewById(R.id.RV);
+        final ExcursionAdapter excursionAdapter = new ExcursionAdapter(this);
+        recyclerView.setAdapter(excursionAdapter);
+        recyclerView.setLayoutManager(new LinearLayoutManager(this));
+        excursionAdapter.setExcursions(allExcursions);
+    }*/
 
 
 }

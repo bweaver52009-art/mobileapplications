@@ -20,6 +20,9 @@ public class Vacation {
         this.startDate = startDate;
         this.endDate = endDate;
     }
+    public Vacation(){
+
+    }
 
     public String getVacationName() {
         return vacationName;
