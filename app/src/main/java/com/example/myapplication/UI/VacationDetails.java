@@ -1,10 +1,13 @@
 package com.example.myapplication.UI;
 
+import android.app.DatePickerDialog;
 import android.content.Intent;
 import android.os.Bundle;
+import android.util.Log;
 import android.view.Menu;
 import android.view.MenuItem;
 import android.view.View;
+import android.widget.DatePicker;
 import android.widget.EditText;
 import android.widget.Toast;
 
@@ -22,25 +25,35 @@ import com.example.myapplication.R;
 import com.example.myapplication.database.Repository;
 import com.google.android.material.floatingactionbutton.FloatingActionButton;
 
+import java.text.ParseException;
+import java.text.SimpleDateFormat;
 import java.util.ArrayList;
+import java.util.Calendar;
+import java.util.Date;
 import java.util.List;
+import java.util.Locale;
 
 public class VacationDetails extends AppCompatActivity {
     Repository repository;
     String name;
     String hotel;
-    String startDate;
-    String endDate;
+    String setStartDate;
+    String setEndDate;
     int vacationID;
     EditText editName;
     EditText editHotel;
     EditText editStartDate;
     EditText editEndDate;
     Vacation currentVacation;
+    DatePickerDialog.OnDateSetListener startDate;
+    DatePickerDialog.OnDateSetListener endDate;
+    final Calendar myCalendarStart = Calendar.getInstance();
+    final Calendar myCalendarEnd = Calendar.getInstance();
     int numExc;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
+
         super.onCreate(savedInstanceState);
         EdgeToEdge.enable(this);
         setContentView(R.layout.activity_vacation_details);
@@ -66,12 +79,10 @@ public class VacationDetails extends AppCompatActivity {
         vacationID = getIntent().getIntExtra("id", -1);
         name = getIntent().getStringExtra("name");
         hotel = getIntent().getStringExtra("hotel");
-        startDate = getIntent().getStringExtra("start date");
-        endDate = getIntent().getStringExtra("end date");
+        setStartDate = getIntent().getStringExtra("startdate");
+        setEndDate = getIntent().getStringExtra("enddate");
         editName.setText(name);
         editHotel.setText(hotel);
-        editStartDate.setText(startDate);
-        editEndDate.setText(endDate);
 
 
         RecyclerView recyclerView = findViewById(R.id.vacationRV);
@@ -84,23 +95,142 @@ public class VacationDetails extends AppCompatActivity {
             if (e.getVacationID() == vacationID) filteredExcursions.add(e);
         }
         excursionAdapter.setExcursions(filteredExcursions);
-}
+
+        String myFormat = "MM/dd/yy";
+        SimpleDateFormat sdf = new SimpleDateFormat(myFormat, Locale.US);
+        sdf.setLenient(false);
+
+        try {
+            if (setStartDate != null && !setStartDate.trim().isEmpty()) {
+                Date parsedStart = sdf.parse(setStartDate);
+                myCalendarStart.setTime(parsedStart);
+            }
+            if (setEndDate != null && !setEndDate.trim().isEmpty()) {
+                Date parsedEnd = sdf.parse(setEndDate);
+                myCalendarEnd.setTime(parsedEnd);
+            }
+        } catch (ParseException e) {
+            e.printStackTrace();
+        }
+        updateLabelStart();
+        updateLabelEnd();
+
+
+        editStartDate.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View view) {
+                Date date;
+                String info = editStartDate.getText().toString();
+                if (info.equals("")) info = setStartDate;
+                if (info == null || info.trim().isEmpty()) {
+                    Toast.makeText(VacationDetails.this, "Start date is empty", Toast.LENGTH_SHORT).show();
+                    return;
+                }
+                try {
+                    myCalendarStart.setTime(sdf.parse(info));
+                } catch (ParseException e) {
+                    e.printStackTrace();
+                    Toast.makeText(VacationDetails.this, "Invalid start date format", Toast.LENGTH_SHORT).show();
+                    return;
+                }
+                new DatePickerDialog(VacationDetails.this, startDate, myCalendarStart
+                        .get(Calendar.YEAR), myCalendarStart.get(Calendar.MONTH),
+                        myCalendarStart.get(Calendar.DAY_OF_MONTH)).show();
+            }
+        });
+
+
+        startDate = new DatePickerDialog.OnDateSetListener() {
+            @Override
+            public void onDateSet(DatePicker view, int year, int month, int dayOfMonth) {
+                myCalendarStart.set(Calendar.YEAR, year);
+                myCalendarStart.set(Calendar.MONTH, month);
+                myCalendarStart.set(Calendar.DAY_OF_MONTH, dayOfMonth);
+                if (myCalendarStart.getTime().after(myCalendarEnd.getTime())) {
+                    Toast.makeText(VacationDetails.this, "Start date cannot be after end date", Toast.LENGTH_SHORT).show();
+                    return;
+                }                updateLabelStart();
+            }
+        };
+
+        editEndDate.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View view) {
+                Date date;
+                String info = editEndDate.getText().toString();
+                if (info.equals("")) info = setEndDate;
+                if (info == null || info.trim().isEmpty()) {
+                    Toast.makeText(VacationDetails.this, "End date is empty", Toast.LENGTH_SHORT).show();
+                    return;
+                }
+                try {
+                    myCalendarEnd.setTime(sdf.parse(info));
+                } catch (ParseException e) {
+                    e.printStackTrace();
+                    Toast.makeText(VacationDetails.this, "Invalid end date format", Toast.LENGTH_SHORT).show();
+                    return;
+                }
+                new DatePickerDialog(VacationDetails.this, endDate, myCalendarEnd
+                        .get(Calendar.YEAR), myCalendarEnd.get(Calendar.MONTH),
+                        myCalendarEnd.get(Calendar.DAY_OF_MONTH)).show();
+            }
+        });
+
+
+        endDate = new DatePickerDialog.OnDateSetListener() {
+            @Override
+            public void onDateSet(DatePicker view, int year, int month, int dayOfMonth) {
+                myCalendarEnd.set(Calendar.YEAR, year);
+                myCalendarEnd.set(Calendar.MONTH, month);
+                myCalendarEnd.set(Calendar.DAY_OF_MONTH, dayOfMonth);
+                if (myCalendarStart.getTime().after(myCalendarEnd.getTime())) {
+                    Toast.makeText(VacationDetails.this, "End date cannot be before start date", Toast.LENGTH_SHORT).show();
+                    return;
+                }
+                updateLabelEnd();
+            }
+        };
+    }
+
+
+    private void updateLabelStart() {
+        String myFormat = "MM/dd/yy";
+        SimpleDateFormat sdf = new SimpleDateFormat(myFormat, Locale.US);
+        editStartDate.setText(sdf.format(myCalendarStart.getTime()));
+    }
+
+    private void updateLabelEnd() {
+        String myFormat = "MM/dd/yy";
+        SimpleDateFormat sdf = new SimpleDateFormat(myFormat, Locale.US);
+        editEndDate.setText(sdf.format(myCalendarEnd.getTime()));
+    }
+
+
         public boolean onCreateOptionsMenu(Menu menu){
         getMenuInflater().inflate(R.menu.menu_vacation_details,menu);
         return true;
         }
         public boolean onOptionsItemSelected(MenuItem item) {
+            if (item.getItemId() == android.R.id.home) {
+                this.finish();
+                return true;
+            }
             if (item.getItemId() == R.id.vacationSave) {
                 Vacation vacation;
+                String myFormat = "MM/dd/yy";
+                SimpleDateFormat sdf = new SimpleDateFormat(myFormat, Locale.US);
+                String startDateString = sdf.format(myCalendarStart.getTime());
+                String endDateString = sdf.format(myCalendarEnd.getTime());
+
                 if (vacationID == -1) {
                     if (repository.getmAllVacations().size() == 0) vacationID = 1;
                     else
                         vacationID = repository.getmAllVacations().get(repository.getmAllVacations().size() - 1).getVacationID() + 1;
-                    vacation = new Vacation(vacationID, editName.getText().toString(), editHotel.getText().toString(), editStartDate.getText().toString(), editEndDate.getText().toString());
+                    vacation = new Vacation(vacationID, editName.getText().toString(), editHotel.getText().toString(),startDateString, endDateString);
                     repository.insert(vacation);
                     this.finish();
                 } else {
-                    vacation = new Vacation(vacationID, editName.getText().toString(), editHotel.getText().toString(), editStartDate.getText().toString(), editEndDate.getText().toString());
+                    vacation = new Vacation(vacationID, editName.getText().toString(), editHotel.getText().toString(),startDateString, endDateString);
                     repository.update(vacation);
                     this.finish();
                 }
