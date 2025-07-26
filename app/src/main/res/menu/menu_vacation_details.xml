@@ -7,5 +7,11 @@
 
     <item android:title="Delete Vacation"
         android:id="@+id/vacationDelete"/>
+    <item android:title="Alert Vacation Start"
+        android:id="@+id/startAlert"/>
+    <item android:title="Alert Vacation End"
+        android:id="@+id/endAlert"/>
+    <item android:title="Alert Start and End"
+        android:id="@+id/alertBoth"/>
 
 </menu>
