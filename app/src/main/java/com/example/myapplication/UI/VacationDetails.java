@@ -55,6 +55,7 @@ public class VacationDetails extends AppCompatActivity {
     int numExc;
     Random rand = new Random();
     int alertNum = rand.nextInt(99999);
+    List<Excursion> filteredExcursions = new ArrayList<>();
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -288,6 +289,26 @@ public class VacationDetails extends AppCompatActivity {
 
                 return true;
             }
+            if (item.getItemId() == R.id.share) {
+                Intent sentIntent = new Intent();
+                sentIntent.setAction(Intent.ACTION_SEND);
+                sentIntent.putExtra(Intent.EXTRA_TITLE, "Vacation Shared");
+
+                StringBuilder shareData = new StringBuilder();
+                shareData.append("Vacation title: " + editName.getText().toString() + "\n");
+                shareData.append("Hotel name: " + editHotel.getText().toString() + "\n");
+                shareData.append("Start Date: " + editStartDate.getText().toString() + "\n");
+                shareData.append("End Date: " + editEndDate.getText().toString() + "\n");
+                for (int i = 0; i < filteredExcursions.size(); i++) {
+                    shareData.append("Excursion " + (i + 1) + ": " + filteredExcursions.get(i).getExcursionName() + "\n");
+                    shareData.append("Excursion " + (i + 1) + " Date: " + filteredExcursions.get(i).getExcursionDate() + "\n");
+                }
+                sentIntent.putExtra(Intent.EXTRA_TEXT, shareData.toString());
+                sentIntent.setType("text/plain");
+                Intent shareIntent = Intent.createChooser(sentIntent, null);
+                startActivity(shareIntent);
+                return true;
+            }
         return true;}
     public void setAlert(String dateFromScreen, String alert) {
         String myFormat = "MM/dd/yy";
@@ -308,10 +329,10 @@ public class VacationDetails extends AppCompatActivity {
         alertNum = rand.nextInt(99999);
         System.out.println("alertNum Vacation = " + alertNum);
     }
-    /*@Override
+   /* @Override
     protected void onResume(){
         super.onResume();
-        List<Excursion> allExcursions = repository.getAllExcursions();
+        List<Excursion> allExcursions = repository.getmAllExcursions();
         RecyclerView recyclerView = findViewById(R.id.RV);
         final ExcursionAdapter excursionAdapter = new ExcursionAdapter(this);
         recyclerView.setAdapter(excursionAdapter);

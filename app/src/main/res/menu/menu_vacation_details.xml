@@ -13,5 +13,7 @@
         android:id="@+id/endAlert"/>
     <item android:title="Alert Start and End"
         android:id="@+id/alertBoth"/>
+    <item android:title="Share"
+        android:id="@+id/share"/>
 
 </menu>
