@@ -1,7 +1,7 @@
 package com.example.myapplication.UI;
 
+import android.app.DatePickerDialog;
 import android.os.Bundle;
-import android.util.Log;
 import android.view.Menu;
 import android.view.MenuItem;
 import android.widget.EditText;
@@ -11,16 +11,16 @@ import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.graphics.Insets;
 import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
-import androidx.recyclerview.widget.LinearLayoutManager;
-import androidx.recyclerview.widget.RecyclerView;
 
 import com.example.myapplication.Entities.Excursion;
-import com.example.myapplication.Entities.Vacation;
 import com.example.myapplication.R;
 import com.example.myapplication.database.Repository;
 
-import java.util.ArrayList;
-import java.util.List;
+import java.text.ParseException;
+import java.text.SimpleDateFormat;
+import java.util.Calendar;
+import java.util.Date;
+import java.util.Locale;
 
 public class ExcursionDetails extends AppCompatActivity {
     Repository repository;
@@ -32,6 +32,8 @@ public class ExcursionDetails extends AppCompatActivity {
     EditText editExName;
 
     EditText editExDate;
+    DatePickerDialog.OnDateSetListener excursionDate;
+    final Calendar excCalendarDate = Calendar.getInstance();
    // EditText editNote;
 
 
@@ -52,8 +54,10 @@ public class ExcursionDetails extends AppCompatActivity {
         exName = getIntent().getStringExtra("excursionName");
         exDate = getIntent().getStringExtra("excursionDate");
         excursionID = getIntent().getIntExtra("excursionID", -1);
-        editExName.setText(exName);
-        editExDate.setText(exDate);
+        //editExName.setText(exName);
+        //editExDate.setText(exDate);
+        String myFormat = "MM/dd/yy";
+        SimpleDateFormat sdf = new SimpleDateFormat(myFormat, Locale.US);
 
 
         //editNote=findViewById(R.id.editNote);
@@ -64,7 +68,14 @@ public class ExcursionDetails extends AppCompatActivity {
         //recyclerView.setAdapter(excursionAdapter);
         //recyclerView.setLayoutManager(new LinearLayoutManager(this));
         //List<Excursion> filteredExcursions = new ArrayList<>();
-
+       /* if (exDate != null) {
+            try {
+                Date excursionDate = sdf.parse(exDate);
+                excCalendarDate.setTime(excursionDate);
+            } catch (ParseException e) {
+                e.printStackTrace();
+            }
+        }*/
     }
     public boolean onCreateOptionsMenu(Menu menu){
         getMenuInflater().inflate(R.menu.menu_excursion_details,menu);
@@ -72,6 +83,11 @@ public class ExcursionDetails extends AppCompatActivity {
     }
 
     public boolean onOptionsItemSelected(MenuItem item){
+
+        if (item.getItemId() == android.R.id.home) {
+            this.finish();
+            return true;
+        }
 
         if(item.getItemId()==R.id.exSave){
             Excursion excursion;
