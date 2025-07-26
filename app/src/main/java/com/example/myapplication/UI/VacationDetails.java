@@ -322,7 +322,7 @@ public class VacationDetails extends AppCompatActivity {
         Long trigger = vacDate.getTime();
         Intent intent = new Intent(VacationDetails.this, Receiver.class);
         intent.putExtra("key", alert);
-//        PendingIntent sender = PendingIntent.getBroadcast(VacationDetails.this, ++MainActivity.alertNum, intent, PendingIntent.FLAG_IMMUTABLE);
+        //PendingIntent sender = PendingIntent.getBroadcast(VacationDetails.this, ++MainActivity.alertNum, intent, PendingIntent.FLAG_IMMUTABLE);
         PendingIntent sender = PendingIntent.getBroadcast(VacationDetails.this, alertNum, intent, PendingIntent.FLAG_IMMUTABLE);
         AlarmManager alarmManager = (AlarmManager) getSystemService(Context.ALARM_SERVICE);
         alarmManager.set(AlarmManager.RTC_WAKEUP, trigger, sender);

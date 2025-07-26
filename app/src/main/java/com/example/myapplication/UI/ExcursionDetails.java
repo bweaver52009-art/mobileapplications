@@ -1,6 +1,7 @@
 package com.example.myapplication.UI;
 
 import android.os.Bundle;
+import android.util.Log;
 import android.view.Menu;
 import android.view.MenuItem;
 import android.widget.EditText;
@@ -18,6 +19,7 @@ import com.example.myapplication.Entities.Vacation;
 import com.example.myapplication.R;
 import com.example.myapplication.database.Repository;
 
+import java.util.ArrayList;
 import java.util.List;
 
 public class ExcursionDetails extends AppCompatActivity {
@@ -30,6 +32,8 @@ public class ExcursionDetails extends AppCompatActivity {
     EditText editExName;
 
     EditText editExDate;
+   // EditText editNote;
+
 
 
     @Override
@@ -44,24 +48,36 @@ public class ExcursionDetails extends AppCompatActivity {
         });
         editExName =findViewById(R.id.editExName);
         editExDate = findViewById(R.id.editExcDate);
-        vacationID = getIntent().getIntExtra(" vacation id", -1);
-        exName = getIntent().getStringExtra("name");
-        exDate = getIntent().getStringExtra("excursion date");
-        excursionID = getIntent().getIntExtra("excursion id", -1);
+        vacationID = getIntent().getIntExtra("vacationID", -1);
+        exName = getIntent().getStringExtra("excursionName");
+        exDate = getIntent().getStringExtra("excursionDate");
+        excursionID = getIntent().getIntExtra("excursionID", -1);
         editExName.setText(exName);
         editExDate.setText(exDate);
+
+
+        //editNote=findViewById(R.id.editNote);
+
+        //RecyclerView recyclerView = findViewById(R.id.excursionRV);
+        repository = new Repository(getApplication());
+       // final ExcursionAdapter excursionAdapter = new ExcursionAdapter(this);
+        //recyclerView.setAdapter(excursionAdapter);
+        //recyclerView.setLayoutManager(new LinearLayoutManager(this));
+        //List<Excursion> filteredExcursions = new ArrayList<>();
 
     }
     public boolean onCreateOptionsMenu(Menu menu){
         getMenuInflater().inflate(R.menu.menu_excursion_details,menu);
         return true;
     }
+
     public boolean onOptionsItemSelected(MenuItem item){
+
         if(item.getItemId()==R.id.exSave){
             Excursion excursion;
             if(excursionID== -1){
-                if (repository.getAllExcursions().size() == 0) excursionID = 1;
-                else excursionID = repository.getAllExcursions().get(repository.getAllExcursions().size()-1).getExcursionID() + 1;
+                if (repository.getmAllExcursions().size() == 0) excursionID = 1;
+                else excursionID = repository.getmAllExcursions().get(repository.getmAllExcursions().size()-1).getExcursionID() + 1;
                 excursion = new Excursion(excursionID, editExName.getText().toString(), editExDate.getText().toString(), vacationID);
                 repository.insert(excursion);
                 this.finish();
@@ -75,6 +91,7 @@ public class ExcursionDetails extends AppCompatActivity {
         }
         return true;
     }
+
 
     /*@Override
     protected void onResume(){
