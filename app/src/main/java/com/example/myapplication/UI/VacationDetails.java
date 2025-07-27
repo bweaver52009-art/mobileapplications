@@ -56,6 +56,7 @@ public class VacationDetails extends AppCompatActivity {
     Random rand = new Random();
     int alertNum = rand.nextInt(99999);
     List<Excursion> filteredExcursions = new ArrayList<>();
+    ExcursionAdapter excursionAdapter;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -74,6 +75,7 @@ public class VacationDetails extends AppCompatActivity {
             @Override
             public void onClick(View v) {
                 Intent intent = new Intent(VacationDetails.this, ExcursionDetails.class);
+                intent.putExtra("vacationID", vacationID);
                 startActivity(intent);
             }
 
@@ -82,7 +84,7 @@ public class VacationDetails extends AppCompatActivity {
         editHotel = findViewById(R.id.editHotel);
         editStartDate = findViewById(R.id.editStartDate);
         editEndDate = findViewById(R.id.editEndDate);
-        vacationID = getIntent().getIntExtra("id", -1);
+        vacationID = getIntent().getIntExtra("vacationID", -1);
         name = getIntent().getStringExtra("name");
         hotel = getIntent().getStringExtra("hotel");
         setStartDate = getIntent().getStringExtra("startdate");
@@ -93,10 +95,10 @@ public class VacationDetails extends AppCompatActivity {
 
         RecyclerView recyclerView = findViewById(R.id.vacationRV);
         repository = new Repository(getApplication());
-        final ExcursionAdapter excursionAdapter = new ExcursionAdapter(this);
+        excursionAdapter = new ExcursionAdapter(this);
         recyclerView.setAdapter(excursionAdapter);
         recyclerView.setLayoutManager(new LinearLayoutManager(this));
-        List<Excursion> filteredExcursions = new ArrayList<>();
+
         for (Excursion e : repository.getmAllExcursions()){
             if (e.getVacationID() == vacationID) filteredExcursions.add(e);
         }
@@ -329,16 +331,16 @@ public class VacationDetails extends AppCompatActivity {
         alertNum = rand.nextInt(99999);
         System.out.println("alertNum Vacation = " + alertNum);
     }
-   /* @Override
+   @Override
     protected void onResume(){
         super.onResume();
-        List<Excursion> allExcursions = repository.getmAllExcursions();
-        RecyclerView recyclerView = findViewById(R.id.RV);
-        final ExcursionAdapter excursionAdapter = new ExcursionAdapter(this);
-        recyclerView.setAdapter(excursionAdapter);
-        recyclerView.setLayoutManager(new LinearLayoutManager(this));
-        excursionAdapter.setExcursions(allExcursions);
-    }*/
+       filteredExcursions.clear();
+       for (Excursion e : repository.getmAllExcursions()) {
+           if (e.getVacationID() == vacationID) filteredExcursions.add(e);
+       }
+       excursionAdapter.setExcursions(filteredExcursions);
+       excursionAdapter.notifyDataSetChanged();
+   }
+    }
 
 
-}

@@ -4,22 +4,30 @@ import android.app.DatePickerDialog;
 import android.os.Bundle;
 import android.view.Menu;
 import android.view.MenuItem;
+import android.view.View;
+import android.widget.DatePicker;
 import android.widget.EditText;
+import android.widget.Toast;
 
 import androidx.activity.EdgeToEdge;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.graphics.Insets;
 import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
+import androidx.recyclerview.widget.LinearLayoutManager;
+import androidx.recyclerview.widget.RecyclerView;
 
 import com.example.myapplication.Entities.Excursion;
+import com.example.myapplication.Entities.Vacation;
 import com.example.myapplication.R;
 import com.example.myapplication.database.Repository;
 
 import java.text.ParseException;
 import java.text.SimpleDateFormat;
+import java.util.ArrayList;
 import java.util.Calendar;
 import java.util.Date;
+import java.util.List;
 import java.util.Locale;
 
 public class ExcursionDetails extends AppCompatActivity {
@@ -32,6 +40,7 @@ public class ExcursionDetails extends AppCompatActivity {
     EditText editExName;
 
     EditText editExDate;
+    Excursion currentExcursion;
     DatePickerDialog.OnDateSetListener excursionDate;
     final Calendar excCalendarDate = Calendar.getInstance();
    // EditText editNote;
@@ -54,58 +63,119 @@ public class ExcursionDetails extends AppCompatActivity {
         exName = getIntent().getStringExtra("excursionName");
         exDate = getIntent().getStringExtra("excursionDate");
         excursionID = getIntent().getIntExtra("excursionID", -1);
-        //editExName.setText(exName);
-        //editExDate.setText(exDate);
+        editExName.setText(exName);
+        editExDate.setText(exDate);
         String myFormat = "MM/dd/yy";
         SimpleDateFormat sdf = new SimpleDateFormat(myFormat, Locale.US);
 
 
         //editNote=findViewById(R.id.editNote);
 
-        //RecyclerView recyclerView = findViewById(R.id.excursionRV);
+        RecyclerView recyclerView = findViewById(R.id.excursionRV);
         repository = new Repository(getApplication());
-       // final ExcursionAdapter excursionAdapter = new ExcursionAdapter(this);
-        //recyclerView.setAdapter(excursionAdapter);
-        //recyclerView.setLayoutManager(new LinearLayoutManager(this));
-        //List<Excursion> filteredExcursions = new ArrayList<>();
-       /* if (exDate != null) {
+        final ExcursionAdapter excursionAdapter = new ExcursionAdapter(this);
+        recyclerView.setAdapter(excursionAdapter);
+        recyclerView.setLayoutManager(new LinearLayoutManager(this));
+
+        List<Excursion> filteredExcursions = new ArrayList<>();
+        if (exDate != null) {
             try {
                 Date excursionDate = sdf.parse(exDate);
                 excCalendarDate.setTime(excursionDate);
             } catch (ParseException e) {
                 e.printStackTrace();
             }
-        }*/
+        }
+
+
+
+        editExDate.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View view) {
+                Date date;
+                String info = editExDate.getText().toString();
+                if (info.equals("")) info = exDate;
+                try {
+                    excCalendarDate.setTime(sdf.parse(info));
+                } catch (ParseException e) {
+                    e.printStackTrace();
+                }
+                new DatePickerDialog(ExcursionDetails.this, excursionDate, excCalendarDate
+                        .get(Calendar.YEAR), excCalendarDate.get(Calendar.MONTH),
+                        excCalendarDate.get(Calendar.DAY_OF_MONTH)).show();
+            }
+        });
+
+        //sets the calendar instance to whatever is selected
+        excursionDate = new DatePickerDialog.OnDateSetListener() {
+            @Override
+            public void onDateSet(DatePicker view, int year, int month, int dayOfMonth) {
+                excCalendarDate.set(Calendar.YEAR, year);
+                excCalendarDate.set(Calendar.MONTH, month);
+                excCalendarDate.set(Calendar.DAY_OF_MONTH, dayOfMonth);
+                updateLabel();
+            }
+        };
     }
+
+
+    private void updateLabel() {
+        String myFormat = "MM/dd/yy";
+        SimpleDateFormat sdf = new SimpleDateFormat(myFormat, Locale.US);
+        editExDate.setText(sdf.format(excCalendarDate.getTime()));
+    }
+
+
+
+
+
     public boolean onCreateOptionsMenu(Menu menu){
         getMenuInflater().inflate(R.menu.menu_excursion_details,menu);
         return true;
     }
 
-    public boolean onOptionsItemSelected(MenuItem item){
+    public boolean onOptionsItemSelected(MenuItem item) {
 
         if (item.getItemId() == android.R.id.home) {
             this.finish();
             return true;
         }
 
-        if(item.getItemId()==R.id.exSave){
-            Excursion excursion;
-            if(excursionID== -1){
-                if (repository.getmAllExcursions().size() == 0) excursionID = 1;
-                else excursionID = repository.getmAllExcursions().get(repository.getmAllExcursions().size()-1).getExcursionID() + 1;
-                excursion = new Excursion(excursionID, editExName.getText().toString(), editExDate.getText().toString(), vacationID);
-                repository.insert(excursion);
-                this.finish();
-            }
-            else {
-                excursion = new Excursion(excursionID, editExName.getText().toString(), editExDate.getText().toString(), vacationID);
-                repository.update(excursion);
-                this.finish();
-            }
+        if (item.getItemId() == R.id.exSave) {
+            String myFormat = "MM/dd/yy";
+            SimpleDateFormat sdf = new SimpleDateFormat(myFormat, Locale.US);
+            String excursionDateString = sdf.format(excCalendarDate.getTime());
+            Vacation vacation = null;
+            List<Vacation> vacations = repository.getmAllVacations();
+            for (Vacation vac : vacations) {
+                if (vac.getVacationID() == vacationID) {
+                    vacation = vac;
+                }
+                Excursion excursion;
+                if (excursionID == -1) {
+                    if (repository.getmAllExcursions().size() == 0) excursionID = 1;
+                    else
+                        excursionID = repository.getmAllExcursions().get(repository.getmAllExcursions().size() - 1).getExcursionID() + 1;
+                    excursion = new Excursion(excursionID, editExName.getText().toString(), excursionDateString, vacationID);
+                    repository.insert(excursion);
+                    this.finish();
+                } else {
+                    excursion = new Excursion(excursionID, editExName.getText().toString(), excursionDateString, vacationID);
+                    repository.update(excursion);
+                    this.finish();
+                }
 
+            }
+            return true;
         }
-        return true;
+        if (item.getItemId() == R.id.exDelete) {
+            for (Excursion excursion : repository.getmAllExcursions()) {
+                if (excursion.getExcursionID() == excursionID) currentExcursion = excursion;
+            }
+            repository.delete(currentExcursion);
+            Toast.makeText(ExcursionDetails.this, currentExcursion.getExcursionName() + " was deleted", Toast.LENGTH_LONG).show();
+            ExcursionDetails.this.finish();
+        }return true;
     }
 
 
@@ -120,4 +190,10 @@ public class ExcursionDetails extends AppCompatActivity {
         excursionAdapter.setExcursions(allExcursions);
     }*/
 
-}
+
+     @Override
+    protected void onResume() {
+        super.onResume();
+
+        updateLabel();
+    }}

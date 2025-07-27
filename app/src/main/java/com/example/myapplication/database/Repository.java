@@ -76,7 +76,7 @@ public class Repository {
 
 
 
-    public List<Excursion>getAllExcursions(){
+    public List<Excursion>getmAllExcursions(){
         databaseExecutor.execute(()-> {
             mAllExcursions = mExcursionDAO.getAllExcursions();
         });

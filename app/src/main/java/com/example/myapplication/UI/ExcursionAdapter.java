@@ -88,11 +88,11 @@ public class ExcursionAdapter extends RecyclerView.Adapter<ExcursionAdapter.Excu
                 public void onClick(View v) {
                     int position = getAbsoluteAdapterPosition();
                     final Excursion current = mExcursions.get(position);
-                    Intent intent = new Intent(context,VacationDetails.class);
-                    intent.putExtra("id", current.getExcursionID());
-                    intent.putExtra("name", current.getExcursionName());
-                    intent.putExtra("date", current.getExcursionDate());
-                    intent.putExtra("vacation id",current.getVacationID());
+                    Intent intent = new Intent(context, ExcursionDetails.class);
+                    intent.putExtra("excursionID", current.getExcursionID());
+                    intent.putExtra("excursionName", current.getExcursionName());
+                    intent.putExtra("excursionDate", current.getExcursionDate());
+                    intent.putExtra("vacationID",current.getVacationID());
                     context.startActivity(intent);
                 }
             });
