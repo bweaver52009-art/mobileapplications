@@ -6,4 +6,6 @@
           android:id="@+id/exSave" />
     <item android:title="Delete"
           android:id="@+id/exDelete"/>
+    <item android:title="Excursion Alert"
+        android:id="@+id/exAlert"/>
 </menu>

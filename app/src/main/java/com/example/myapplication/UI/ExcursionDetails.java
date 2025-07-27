@@ -1,6 +1,10 @@
 package com.example.myapplication.UI;
 
+import android.app.AlarmManager;
 import android.app.DatePickerDialog;
+import android.app.PendingIntent;
+import android.content.Context;
+import android.content.Intent;
 import android.os.Bundle;
 import android.view.Menu;
 import android.view.MenuItem;
@@ -29,6 +33,7 @@ import java.util.Calendar;
 import java.util.Date;
 import java.util.List;
 import java.util.Locale;
+import java.util.Random;
 
 public class ExcursionDetails extends AppCompatActivity {
     Repository repository;
@@ -43,7 +48,8 @@ public class ExcursionDetails extends AppCompatActivity {
     Excursion currentExcursion;
     DatePickerDialog.OnDateSetListener excursionDate;
     final Calendar excCalendarDate = Calendar.getInstance();
-   // EditText editNote;
+    Random rand = new Random();
+    int alertNum = rand.nextInt(99999);
 
 
 
@@ -67,6 +73,7 @@ public class ExcursionDetails extends AppCompatActivity {
         editExDate.setText(exDate);
         String myFormat = "MM/dd/yy";
         SimpleDateFormat sdf = new SimpleDateFormat(myFormat, Locale.US);
+        int alertNum  = rand.nextInt(99999);
 
 
         //editNote=findViewById(R.id.editNote);
@@ -201,7 +208,33 @@ public class ExcursionDetails extends AppCompatActivity {
             repository.delete(currentExcursion);
             Toast.makeText(ExcursionDetails.this, currentExcursion.getExcursionName() + " was deleted", Toast.LENGTH_LONG).show();
             ExcursionDetails.this.finish();
-        }return true;
+        }
+        if (item.getItemId() == R.id.exAlert) {
+            String dateFromScreen = editExDate.getText().toString();
+            String alert = "Excursion " + exName + " is today";
+
+            String myFormat = "MM/dd/yy";
+            SimpleDateFormat sdf = new SimpleDateFormat(myFormat, Locale.US);
+            Date myDate = null;
+            try {
+                myDate = sdf.parse(dateFromScreen);
+            } catch (ParseException e) {
+                e.printStackTrace();
+            }
+            Long trigger = myDate.getTime();
+            Intent intent = new Intent(ExcursionDetails.this, Receiver.class);
+            intent.putExtra("key", alert);
+
+            PendingIntent sender = PendingIntent.getBroadcast(ExcursionDetails.this, alertNum, intent, PendingIntent.FLAG_IMMUTABLE);
+            AlarmManager alarmManager = (AlarmManager) getSystemService(Context.ALARM_SERVICE);
+            alarmManager.set(AlarmManager.RTC_WAKEUP, trigger, sender);
+            alertNum = rand.nextInt(99999);
+            System.out.println("alertNum Excursion = " + alertNum);
+
+            return true;
+        }
+
+        return super.onOptionsItemSelected(item);
     }
 
 
