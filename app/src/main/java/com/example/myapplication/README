@@ -1,0 +1,10 @@
+Title: Vacation Planner
+Purpose:To help plan and track upcoming vacations and associated excursions
+Click enter on the homepage to enter the list of vacations. Either click the listed vacation or click the
+plus sign at the bottom to add another vacation,where you will be prompted to enter the name of the vacation,
+the hotel, and the start and end dates. Click the menu to save, delete, or set alerts for vacation.
+Click the plus sign on the vacation details page to add excursions. Add name and date of the excursion.
+Click the menu to choose from the save, delete, or alert options. The vacations details page will display
+the associated excursions. You can click the excursion to view full details or to edit.
+Target SDK 36
+Git repo:https://gitlab.com/wgu-gitlab-environment/student-repos/bweave16/d308-mobile-application-development-android/-/tree/working_branch?ref_type=heads
