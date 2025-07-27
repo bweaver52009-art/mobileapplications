@@ -125,7 +125,16 @@ public class ExcursionDetails extends AppCompatActivity {
         editExDate.setText(sdf.format(excCalendarDate.getTime()));
     }
 
-
+    private boolean isValidDate(String dateStr) {
+        String myFormat = "MM/dd/yy";
+        SimpleDateFormat sdf = new SimpleDateFormat(myFormat, Locale.US);
+        sdf.setLenient(false);
+        try {
+            sdf.parse(dateStr);
+            return true;
+        } catch (ParseException e) {
+            return false;
+        }}
 
 
 
@@ -145,18 +154,33 @@ public class ExcursionDetails extends AppCompatActivity {
             String myFormat = "MM/dd/yy";
             SimpleDateFormat sdf = new SimpleDateFormat(myFormat, Locale.US);
             String excursionDateString = sdf.format(excCalendarDate.getTime());
+            try {
+                sdf.parse(excursionDateString);
+            } catch (ParseException e) {
+                Toast.makeText(this, "Invalid date format", Toast.LENGTH_LONG).show();
+                return true;
+            }
             Vacation vacation = null;
             List<Vacation> vacations = repository.getmAllVacations();
             for (Vacation vac : vacations) {
                 if (vac.getVacationID() == vacationID) {
                     vacation = vac;
-                }
+                }}
+            try {
+                Date excursionDate = sdf.parse(excursionDateString);
+                Date startDate = sdf.parse(vacation.getStartDate());
+                Date endDate = sdf.parse(vacation.getEndDate());
+                if (excursionDate.before(startDate) || excursionDate.after(endDate)) {
+                    Toast.makeText(this, "Excursion Date must be within the Vacation's Start and End dates", Toast.LENGTH_LONG).show();
+                    return true;
+                } else {
                 Excursion excursion;
                 if (excursionID == -1) {
                     if (repository.getmAllExcursions().size() == 0) excursionID = 1;
                     else
                         excursionID = repository.getmAllExcursions().get(repository.getmAllExcursions().size() - 1).getExcursionID() + 1;
                     excursion = new Excursion(excursionID, editExName.getText().toString(), excursionDateString, vacationID);
+
                     repository.insert(excursion);
                     this.finish();
                 } else {
@@ -165,6 +189,8 @@ public class ExcursionDetails extends AppCompatActivity {
                     this.finish();
                 }
 
+            } } catch (ParseException e) {
+                e.printStackTrace();
             }
             return true;
         }
